@@ -1,0 +1,86 @@
+{
+  "relay": {
+    "tag_name": "v0.1.0",
+    "name": "RELAY 0.1.0 — first release",
+    "prerelease": true,
+    "published_at": "2026-11-29T15:42:01Z",
+    "html_url": "https://github.com/taqi-ai/RELAY/releases/tag/v0.1.0",
+    "body": "First release. Tested on one iPhone 15 Pro (iOS 27.3) and one Windows 11 PC — see [PROGRESS.md](https://github.com/taqi-ai/RELAY/blob/master/docs/PROGRESS.md) for exactly what was and was not verified on hardware before relying on it. Marked as a pre-release for that reason.\n\n## What it does\n- Browse and copy photos, videos (Live Photos kept as pairs) and unprotected songs\n- Browse, copy from and send to apps' shared documents\n- Add to Music & TV, through iTunes' own automation (not a protocol bypass)\n- Verified, resumable transfer queue with history\n\n## Install\nCompare the download against `SHA256SUMS.txt` below. The files are not code-signed, so SmartScreen may warn — choose **More info**, **Run anyway**.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+    "assets": [
+      {
+        "name": "RELAY-Portable-x64.zip",
+        "size": 8457815,
+        "digest": "sha256:c4521e0c78ef8addc8d4d81c1473b854893bb22024e01733806e3001dff7d631",
+        "browser_download_url": "https://github.com/taqi-ai/RELAY/releases/download/v0.1.0/RELAY-Portable-x64.zip"
+      },
+      {
+        "name": "RELAY-Setup-x64.exe",
+        "size": 6291131,
+        "digest": "sha256:d81a730366961d78c2e9e18ff53563699a42200e88c4d7f6d18ee1be40babc5e",
+        "browser_download_url": "https://github.com/taqi-ai/RELAY/releases/download/v0.1.0/RELAY-Setup-x64.exe"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 177,
+        "digest": "sha256:983322516f53aeb4eaff7869d85dd703d7995449c63b2b75e2b25f4924a32629",
+        "browser_download_url": "https://github.com/taqi-ai/RELAY/releases/download/v0.1.0/SHA256SUMS.txt"
+      }
+    ]
+  },
+  "atlas": {
+    "tag_name": "v0.1.0",
+    "name": "ATLAS 0.1.0",
+    "prerelease": false,
+    "published_at": "2026-11-29T10:40:48Z",
+    "html_url": "https://github.com/taqi-ai/ATLAS/releases/tag/v0.1.0",
+    "body": "The first release of **ATLAS** by **KRNELL**: a free, open-source Windows app that shows what fills your drives, tidies files into folders you approve, sorts photos and videos into events and removes clutter safely. No account, no telemetry.\n\n## Download\n\n| File | Choose it if |\n|---|---|\n| **ATLAS-Setup-x64.exe** | You want a normal install, with a Start menu entry and a clean uninstall. No administrator rights needed. |\n| **ATLAS-Portable-x64.zip** | You want to unzip it and run it from a folder or USB stick. |\n\nFor 64-bit Windows 10 or 11. The interface uses Microsoft Edge WebView2, which Windows 11 includes; the installer downloads it from Microsoft if your PC lacks it.\n\n## Windows may warn you\n\nThese files are not code-signed, so SmartScreen may say the publisher is unknown. Choose **More info**, then **Run anyway**. To check a download, compare its SHA-256 with `SHA256SUMS.txt`:\n\n```powershell\nGet-FileHash .\\ATLAS-Setup-x64.exe -Algorithm SHA256\n```\n\n## What it does\n\n* Storage map, rings, list and grid, with picture thumbnails\n* Organising with a preview of every move, and undo\n* Cleanup by clear rules, identical duplicates, large and old files\n* Photo and video libraries, and sorting into events and their parts\n* Optional AI that runs on your own computer\n\n## Before you rely on it\n\nThis is version 0.1.0. It has been tested on Windows 11 on a fast PC. It has **not** been tested on Windows 10, on a low-memory PC, on battery, on network or removable drives, or moving files between two physical drives. The local AI is experimental. See [known limits](https://github.com/taqi-ai/ATLAS#known-limits).\n\nReview each preview before you run it, and keep a backup of files you cannot lose.\n\n## Licence and credit\n\nFree software under [GPL-3.0](https://github.com/taqi-ai/ATLAS/blob/main/LICENSE), with no warranty. If you share ATLAS or build on it, keep this credit ([terms](https://github.com/taqi-ai/ATLAS/blob/main/NOTICE.md)):\n\n> Based on ATLAS by Taqi (KRNELL), https://github.com/taqi-ai/ATLAS\n\nSource code for this release is attached below by GitHub. ATLAS is built with [open-source work from many people](https://github.com/taqi-ai/ATLAS/blob/main/CREDITS.md).\n\nThe attached programs were rebuilt shortly after the first upload, from commit cb9234f, to remove build folder paths. If you downloaded before that, please download again.\n\n<sub>Developed by Taqi.</sub>\n",
+    "assets": [
+      {
+        "name": "ATLAS-Portable-x64.zip",
+        "size": 8831913,
+        "digest": "sha256:aa0df81f0f7a9c05519055238feb31b0b976036bdc3ed48d7e92a1af15f6409d",
+        "browser_download_url": "https://github.com/taqi-ai/ATLAS/releases/download/v0.1.0/ATLAS-Portable-x64.zip"
+      },
+      {
+        "name": "ATLAS-Setup-x64.exe",
+        "size": 6400464,
+        "digest": "sha256:b4f767fa86a1c768c3b23afd3a53b3abf211a30203552e47a4f9ce68b89a5f35",
+        "browser_download_url": "https://github.com/taqi-ai/ATLAS/releases/download/v0.1.0/ATLAS-Setup-x64.exe"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 177,
+        "digest": "sha256:fadd2277caef46fe2166899d3f50114b982d37206bf2a91d0237c97d0be3c3ba",
+        "browser_download_url": "https://github.com/taqi-ai/ATLAS/releases/download/v0.1.0/SHA256SUMS.txt"
+      }
+    ]
+  },
+  "inlet": {
+    "tag_name": "v0.1.0",
+    "name": "INLET 0.1.0",
+    "prerelease": false,
+    "published_at": "2026-11-29T11:19:08Z",
+    "html_url": "https://github.com/taqi-ai/INLET/releases/tag/v0.1.0",
+    "body": "First release of INLET by KRNELL, developed by Taqi. Built on the download engine of OmniGet 1.0.2.\n\n## Downloads\n\n- `INLET-Setup-x64.exe`: installs for your Windows account, no administrator rights.\n- `INLET-Portable-x64.zip`: extract and run; data stays in the same folder.\n- `SHA256SUMS.txt`: checksums of both.\n\n## Before you install\n\n- The files are **not code-signed**. Windows SmartScreen may warn: choose **More info**, then **Run anyway**, after checking the SHA-256.\n- Tested on one Windows 11 PC. **Not yet tested on a clean machine or on Windows 10.**\n- The first use downloads yt-dlp and FFmpeg (about 300 MB) from their official releases.\n\n## Features\n\n- Discover screen with YouTube and SoundCloud search and link inspection.\n- Format choice from each item's real formats; MP4, MKV, WebM; audio as original, MP3, M4A, AAC, Opus, WAV or FLAC; subtitles; artwork and metadata.\n- Playlist and channel listing with batch download.\n- Persistent queue with pause, resume, cancel, retry with backoff and crash recovery.\n- Followed YouTube channels with activity feed, notifications and opt-in automatic download.\n- First-run setup of verified download tools; later integrity checks.\n- Light and dark themes; diagnostic report; library export in the `media-item/1` format.\n\n## Fixed in the engine\n\n- Windows: pausing or cancelling now stops yt-dlp's whole process tree. Before, only the launcher ended and the transfer continued.\n- A speed limit no longer transfers at a fraction of the chosen rate.\n- Addresses are passed after `--`.\n\n## Limits\n\nSee [PROGRESS.md](https://github.com/taqi-ai/INLET/blob/main/docs/PROGRESS.md#known-limitations).\n\n## Licence\n\nGPL-3.0, with credit terms in `NOTICE.md`. The source code of this release is the `v0.1.0` tag. \n## SHA-256\n\n```text\n549c004530c56a2aec1314505445e4f364763d1b24d82f05ec7507f7752f84e1  INLET-Setup-x64.exe\n05ab0d95663912c5a22dfbad58b82a463af652011f00687a44e9bf2ed861a92e  INLET-Portable-x64.zip\n```\n\nIf you share INLET or build on it, keep this credit: *Based on INLET by Taqi (KRNELL), https://github.com/taqi-ai/INLET*. See [NOTICE.md](https://github.com/taqi-ai/INLET/blob/main/NOTICE.md) and [CREDITS.md](https://github.com/taqi-ai/INLET/blob/main/CREDITS.md).\n",
+    "assets": [
+      {
+        "name": "INLET-Portable-x64.zip",
+        "size": 7880563,
+        "digest": "sha256:05ab0d95663912c5a22dfbad58b82a463af652011f00687a44e9bf2ed861a92e",
+        "browser_download_url": "https://github.com/taqi-ai/INLET/releases/download/v0.1.0/INLET-Portable-x64.zip"
+      },
+      {
+        "name": "INLET-Setup-x64.exe",
+        "size": 5800486,
+        "digest": "sha256:549c004530c56a2aec1314505445e4f364763d1b24d82f05ec7507f7752f84e1",
+        "browser_download_url": "https://github.com/taqi-ai/INLET/releases/download/v0.1.0/INLET-Setup-x64.exe"
+      },
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 177,
+        "digest": "sha256:e21b0cdd00ff8d9829240899fd24db89e52eb0c4f0061cca43367b0c9d849973",
+        "browser_download_url": "https://github.com/taqi-ai/INLET/releases/download/v0.1.0/SHA256SUMS.txt"
+      }
+    ]
+  }
+}

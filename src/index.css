@@ -1,0 +1,510 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/archivo/standard.css";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant data-open (&:where([data-state="open"]), &:where([data-open]:not([data-open="false"])));
+@custom-variant data-closed (&:where([data-state="closed"]), &:where([data-closed]:not([data-closed="false"])));
+@custom-variant data-active (&:where([data-state="active"]), &:where([data-active]:not([data-active="false"])));
+@custom-variant data-selected (&:where([data-selected="true"]));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
+/* The coloured light. Registered so that changing product fades between colours. */
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #000000;
+  --panel: #0c0c0c;
+  --raised: #161616;
+  --line: rgb(255 255 255 / 0.12);
+  --foreground: #ffffff;
+  --quiet: #a6a6a6;
+
+  --card: var(--panel);
+  --card-foreground: var(--foreground);
+  --popover: var(--panel);
+  --popover-foreground: var(--foreground);
+  --primary: #ffffff;
+  --primary-foreground: #000000;
+  --secondary: var(--raised);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--raised);
+  --muted-foreground: var(--quiet);
+  --accent: #222222;
+  --accent-foreground: #ffffff;
+  --destructive: #ff6b5e;
+  --border: var(--line);
+  --input: rgb(255 255 255 / 0.18);
+  --ring: #ffffff;
+  --radius: 0.25rem;
+
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --gutter: 1rem;
+  --shell: 76rem;
+  --header: calc(4rem + env(safe-area-inset-top, 0px));
+  --glow: #dfe4ea;
+  --fog: #17191c;
+
+  /* Brushed metal for display type: a chrome band per line, and a moving sheen. */
+  --metal: linear-gradient(180deg, #ffffff 0%, #e4e7eb 40%, #8a9099 51%, #cfd3d9 60%, #f6f7f9 100%);
+  --sheen-light: rgb(255 255 255 / 0.95);
+}
+
+/* Day: the pale silver of a cold morning, with graphite in place of white. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #eceef1;
+  --panel: #f8f9fa;
+  --raised: #dfe2e6;
+  --line: rgb(12 16 22 / 0.13);
+  --foreground: #0b0d10;
+  --quiet: #565d67;
+  --primary: #0b0d10;
+  --primary-foreground: #ffffff;
+  --accent: #d4d8dd;
+  --accent-foreground: #0b0d10;
+  --input: rgb(12 16 22 / 0.2);
+  --ring: #0b0d10;
+  --glow: #2a3038;
+  --fog: #d9dde2;
+  --metal: linear-gradient(180deg, #3d434b 0%, #15181c 42%, #6f767f 51%, #22262c 60%, #0b0d10 100%);
+  --sheen-light: rgb(255 255 255 / 0.8);
+}
+
+/* Wider gutters on tablets, a wider column on large monitors, larger type on very large ones. */
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 3rem;
+  }
+}
+@media (min-width: 1800px) {
+  :root {
+    --shell: 86rem;
+  }
+}
+@media (min-width: 2400px) {
+  html {
+    font-size: 118.75%;
+  }
+}
+
+@theme inline {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-foreground: var(--foreground);
+  --color-quiet: var(--quiet);
+  --color-glow: var(--glow);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --ease-out: var(--ease-out-strong);
+  --ease-in-out: var(--ease-in-out-strong);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    background: var(--background);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header) + 1.5rem);
+  }
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  button:not(:disabled),
+  [role="tab"] {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--foreground);
+    color: var(--background);
+  }
+}
+
+/* Changing between day and night: the new mode is cut in at 45 degrees from the top right. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-shift::view-transition-new(root) {
+  animation: theme-cut 1150ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+.theme-shift::view-transition-old(root) {
+  animation: theme-recede 1150ms cubic-bezier(0.77, 0, 0.175, 1) both;
+}
+@keyframes theme-cut {
+  from {
+    clip-path: polygon(100% 0, 100% 0, 100% 0);
+  }
+  to {
+    clip-path: polygon(-100vh 0, 100% 0, 100% calc(100vw + 100vh));
+  }
+}
+@keyframes theme-recede {
+  to {
+    transform: scale(0.965) translate(-1.2%, 1.2%);
+    filter: blur(3px) brightness(0.75);
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+@utility display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+  line-height: 0.98;
+}
+
+@utility wide {
+  font-stretch: 118%;
+  font-weight: 700;
+  letter-spacing: -0.008em;
+}
+
+@utility shell {
+  width: min(100% - 2 * var(--gutter), var(--shell));
+  margin-inline: auto;
+}
+
+@utility pt-header {
+  padding-top: var(--header);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The 45 degree cut: top-left and bottom-right. */
+@utility cut {
+  clip-path: polygon(
+    var(--c, 14px) 0,
+    100% 0,
+    100% calc(100% - var(--c, 14px)),
+    calc(100% - var(--c, 14px)) 100%,
+    0 100%,
+    0 var(--c, 14px)
+  );
+}
+
+@layer components {
+  /* A cut panel with a one pixel outline that follows the diagonal. */
+  .frame {
+    --c: 22px;
+    position: relative;
+    padding: 1px;
+    background: var(--line);
+  }
+  .frame > .frame-in {
+    --c: 21.6px;
+    height: 100%;
+    background: var(--panel);
+  }
+
+  .btn {
+    --c: 11px;
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1.375rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    font-stretch: 108%;
+    line-height: 1.2;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      transform 120ms var(--ease-out-strong),
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:focus-visible {
+    outline-offset: -5px;
+  }
+  .btn-solid {
+    background: var(--foreground);
+    color: var(--background);
+  }
+  .btn-solid:focus-visible {
+    outline-color: var(--background);
+  }
+  .btn-line {
+    background: var(--raised);
+    color: var(--foreground);
+  }
+  @media (hover: hover) {
+    .btn-solid:hover {
+      background: color-mix(in oklab, var(--foreground) 82%, var(--quiet));
+    }
+    .btn-line:hover {
+      background: color-mix(in oklab, var(--raised) 80%, var(--foreground));
+    }
+  }
+
+  /* Display type in brushed metal. A chrome band repeats on every line; --sheen moves a
+     highlight across the whole block. */
+  .metal {
+    background-image:
+      linear-gradient(112deg, transparent 42%, var(--sheen-light) 50%, transparent 58%),
+      var(--metal);
+    background-size:
+      300% 100%,
+      100% 0.98em;
+    background-repeat: no-repeat, repeat-y;
+    background-position:
+      var(--sheen, 120%) 0,
+      0 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Text revealed along a 45 degree cut, coming into focus as it goes. */
+  .split-in {
+    mask-image: linear-gradient(135deg, #000 46%, transparent 54%);
+    mask-size: 300% 300%;
+    mask-repeat: no-repeat;
+    animation: split-in 1.5s cubic-bezier(0.77, 0, 0.175, 1) 0.25s both;
+  }
+  @keyframes split-in {
+    from {
+      mask-position: 100% 100%;
+      filter: blur(14px);
+      opacity: 0.2;
+    }
+    to {
+      mask-position: 0 0;
+      filter: blur(0);
+      opacity: 1;
+    }
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 0.25em;
+    transition: text-decoration-color 160ms ease;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  /* Release notes written in Markdown by the maintainer. */
+  .notes {
+    max-width: 68ch;
+    color: var(--quiet);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+  }
+  .notes :is(h1, h2, h3) {
+    margin: 1.75em 0 0.5em;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+  .notes > :first-child {
+    margin-top: 0;
+  }
+  .notes p,
+  .notes ul,
+  .notes ol,
+  .notes blockquote,
+  .notes pre,
+  .notes table {
+    margin: 0.8em 0;
+  }
+  .notes ul {
+    list-style: square;
+    padding-left: 1.2em;
+  }
+  .notes ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+  }
+  .notes strong {
+    color: #fff;
+  }
+  .notes a {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .notes code {
+    background: var(--raised);
+    padding: 0.1em 0.35em;
+    font-size: 0.875em;
+  }
+  .notes pre {
+    overflow-x: auto;
+    background: var(--raised);
+    padding: 0.9em 1em;
+  }
+  .notes pre code {
+    padding: 0;
+  }
+  .notes blockquote {
+    border-left: 2px solid var(--glow);
+    padding-left: 1em;
+  }
+  .notes .table-scroll {
+    overflow-x: auto;
+  }
+  .notes table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  /* Long-form documentation, such as the legal page. */
+  .doc {
+    max-width: 68ch;
+    color: var(--quiet);
+    font-size: 1rem;
+    line-height: 1.72;
+  }
+  .doc section {
+    scroll-margin-top: calc(var(--header) + 1.5rem);
+  }
+  .doc section + section {
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .doc h2 {
+    margin-bottom: 0.75rem;
+    color: #fff;
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-stretch: 118%;
+    line-height: 1.25;
+  }
+  .doc h3 {
+    margin-top: 1.5rem;
+    color: #fff;
+    font-weight: 650;
+  }
+  .doc p,
+  .doc ul {
+    margin: 0.85em 0;
+  }
+  .doc ul {
+    list-style: square;
+    padding-left: 1.2em;
+  }
+  .doc li + li {
+    margin-top: 0.45em;
+  }
+  .doc a {
+    color: #fff;
+    text-decoration: underline;
+    text-decoration-color: rgb(255 255 255 / 0.35);
+    text-underline-offset: 0.22em;
+  }
+  .doc strong {
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .notes :is(th, td) {
+    border-bottom: 1px solid var(--line);
+    padding: 0.5em 0.75em 0.5em 0;
+    text-align: left;
+    vertical-align: top;
+  }
+}
+
+/* Anything animated in by a timeline starts hidden only when motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="pending"] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
