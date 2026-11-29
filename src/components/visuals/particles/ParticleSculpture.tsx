@@ -14,9 +14,9 @@ import { dustFragment, dustVertex, sculptureFragment, sculptureVertex } from './
 
 const FOV = 32
 const CAM_Z = 7
-const SPREAD = 0.9
-const MORPH_SECONDS = 3.2
-const INTRO_SECONDS = 3.2
+const SPREAD = 0.8
+const MORPH_SECONDS = 5.2
+const INTRO_SECONDS = 4.6
 
 interface Props {
   shapes: LogoName[]
@@ -90,10 +90,10 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
       uSpread: { value: SPREAD },
       uErode: { value: 1 },
       uPixel: { value: 1 },
-      uPointer: { value: [0, 0, 0] },
       uWind: { value: [-0.55, -0.4] },
       uSplit: { value: [0.7071, -0.7071] },
-      uDrag: { value: [0, 0] },
+      uGust: { value: Array.from({ length: 16 }, () => [0, 0, 0, 0]) },
+      uGustT: { value: Array.from({ length: 16 }, () => [0, 9]) },
       uDay: { value: startDay ? 1 : 0 },
     },
   })
@@ -137,7 +137,11 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
   let visible = true
   let scale = 1
   const pointer = { x: 0, y: 0, strength: 0, target: 0, rx: 0, ry: 0, trx: 0, try: 0, moved: 0 }
-  const drag = { x: 0, y: 0, px: 0, py: 0 }
+  // The pointer's recent path across the sculpture, as a ring of 16 points.
+  const gust = Array.from({ length: 16 }, () => [0, 0, 0, 0])
+  const gustT = Array.from({ length: 16 }, () => [0, 9])
+  let gustHead = 0
+  const trail = { x: 0, y: 0, t: 0, has: false }
 
   const layout = () => {
     const w = host.clientWidth
@@ -185,7 +189,6 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
 
     const k = 1 - Math.exp(-dt * 4)
     if (now - pointer.moved > 1600) pointer.target = 0
-    pointer.strength += (pointer.target - pointer.strength) * (1 - Math.exp(-dt * 3))
     pointer.rx += (pointer.trx - pointer.rx) * k
     pointer.ry += (pointer.try - pointer.ry) * k
     group.rotation.y = Math.sin(time * 0.22) * 0.32 + pointer.rx * 0.35
@@ -195,16 +198,41 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     const cos = Math.max(0.4, Math.cos(group.rotation.y))
     const px = (pointer.x - group.position.x) / scale / cos
     const py = (pointer.y - group.position.y) / scale
-    // Pointer velocity in the sculpture's units, smoothed, fading when it stops.
-    if (dt > 0) {
-      const g = 1 - Math.exp(-dt * 10)
-      drag.x += ((px - drag.px) / dt * 0.09 - drag.x) * g
-      drag.y += ((py - drag.py) / dt * 0.09 - drag.y) * g
+    // Age the recorded path, and drop points that have fully settled.
+    for (const t of gustT) {
+      t[1] += dt
+      if (t[1] > 3.6) t[0] = 0
     }
-    drag.px = px
-    drag.py = py
-    program.uniforms.uDrag.value = [drag.x, drag.y]
-    program.uniforms.uPointer.value = [px, py, pointer.strength]
+    // Record a new point on the path whenever the pointer has travelled far enough
+    // across the sculpture.
+    const fresh = pointer.target > 0 && now - pointer.moved < 120
+    if (fresh) {
+      if (!trail.has) {
+        trail.has = true
+        trail.x = px
+        trail.y = py
+        trail.t = now
+      } else {
+        const dx = px - trail.x
+        const dy = py - trail.y
+        const dist = Math.hypot(dx, dy)
+        if (dist > 0.07) {
+          const slot = gustHead
+          gustHead = (gustHead + 1) % gust.length
+          gust[slot]![0] = px
+          gust[slot]![1] = py
+          gust[slot]![2] = dx / dist
+          gust[slot]![3] = dy / dist
+          gustT[slot]![0] = Math.min(1.6, (dist / Math.max(0.016, (now - trail.t) / 1000)) * 0.12)
+          gustT[slot]![1] = 0
+          trail.x = px
+          trail.y = py
+          trail.t = now
+        }
+      }
+    } else trail.has = false
+    program.uniforms.uGust.value = gust
+    program.uniforms.uGustT.value = gustT
     draw()
     raf = requestAnimationFrame(frame)
   }

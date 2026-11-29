@@ -7,28 +7,86 @@ import Magnet from '@/components/Magnet'
 import { Brackets } from '@/components/site/Brackets'
 import { site } from '@/config/site'
 import { products, toolNames } from '@/data/products'
-import { useFinePointer, useReducedMotion } from '@/lib/motion'
+import { useFinePointer, useInView, useReducedMotion } from '@/lib/motion'
 import { play } from '@/lib/sound'
 import { themeColors, useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 const ParticleSculpture = lazy(() => import('@/components/visuals/particles/ParticleSculpture'))
-const VaporText = lazy(() => import('@/components/VaporText'))
+const Shuffle = lazy(() => import('@/components/Shuffle'))
 const Noise = lazy(() => import('@/components/Noise'))
-const Threads = lazy(() => import('@/components/Threads'))
+const Beams = lazy(() => import('@/components/Beams'))
 
 // Sized by width and height together, so short landscape screens get a smaller headline.
-const heading = 'display pb-2 max-w-[12ch] text-[clamp(2.5rem,min(6.4vw,10svh),5.5rem)]'
+const heading = 'display pb-2 text-[clamp(2.5rem,min(6.4vw,10svh),5.5rem)]'
 
-// One phrase per shape; each logo split carries the next one in on vapour.
-const phrases = ['nothing to hide.', 'no tracking.', 'no account needed.', 'its source open.']
+const headline = 'Software with nothing to hide.'
+const lines = ['Software', 'with nothing', 'to hide.']
+const LINE_GAP_MS = 380
+// Shuffle brings its own capitals, size and pixel font; the headline keeps its own type.
+const inheritType = {
+  fontFamily: 'inherit',
+  fontSize: 'inherit',
+  fontWeight: 'inherit',
+  fontStretch: 'inherit',
+  letterSpacing: 'inherit',
+  lineHeight: 'inherit',
+  textTransform: 'none',
+} as const
+
+/**
+ * The headline, one React Bits Shuffle per line. Each line shuffles a beat after the
+ * one above it, on arrival and again every time the logo splits.
+ */
+function ShuffledHeadline({ round }: { round: number }) {
+  // -1 means the line has not had its first shuffle yet.
+  const [keys, setKeys] = useState<number[]>(() => lines.map(() => -1))
+  useEffect(() => {
+    const timers = lines.map((_, i) =>
+      window.setTimeout(() => setKeys((k) => k.map((v, j) => (j === i ? round : v))), i * LINE_GAP_MS),
+    )
+    return () => timers.forEach((t) => window.clearTimeout(t))
+  }, [round])
+
+  return (
+    <h1 className={heading} aria-label={headline}>
+      {lines.map((line, i) => (
+        <span key={i} className="block" aria-hidden="true">
+          {keys[i]! < 0 ? (
+            <span className="invisible">{line}</span>
+          ) : (
+            <Suspense fallback={<span>{line}</span>}>
+              <Shuffle
+                key={keys[i]}
+                tag="span"
+                text={line}
+                style={inheritType}
+                textAlign="left"
+                shuffleDirection={i % 2 ? 'left' : 'right'}
+                duration={0.5}
+                animationMode="evenodd"
+                shuffleTimes={2}
+                ease="power3.out"
+                stagger={0.03}
+                threshold={0}
+                triggerOnce
+                triggerOnHover
+                respectReducedMotion
+              />
+            </Suspense>
+          )}
+        </span>
+      ))}
+    </h1>
+  )
+}
 
 const stops: { id: string; name: string; shape: LogoName }[] = [
   { id: 'krnell', name: 'KRNELL', shape: 'krnellMark' },
   ...products.map((p) => ({ id: p.id, name: p.name, shape: p.mark })),
 ]
 const shapes = stops.map((s) => s.shape)
-const CYCLE_MS = 7500
+const CYCLE_MS = 9500
 
 function ShapeSelector({ index, onSelect, className }: { index: number; onSelect: (i: number) => void; className?: string }) {
   const step = (d: number) => onSelect((index + d + stops.length) % stops.length)
@@ -77,6 +135,7 @@ export function Hero() {
   const theme = useTheme()
   const [index, setIndex] = useState(0)
   const [pulse, setPulse] = useState(0)
+  const [section, heroVisible] = useInView<HTMLElement>()
   const touched = useRef(0)
   const firstTheme = useRef(theme)
 
@@ -107,7 +166,7 @@ export function Hero() {
   }
 
   return (
-    <section className="pt-header relative isolate overflow-hidden lg:min-h-svh">
+    <section ref={section} className="pt-header relative isolate overflow-hidden lg:min-h-svh">
       <div
         className="pointer-events-none absolute inset-0 -z-20 bg-[radial-gradient(70%_42%_at_50%_30%,var(--fog),transparent_70%)] lg:bg-[radial-gradient(38%_55%_at_71%_50%,var(--fog),transparent_75%)]"
         aria-hidden="true"
@@ -116,16 +175,20 @@ export function Hero() {
       {!reduced && (
         <div className="pointer-events-none absolute inset-0 -z-20" aria-hidden="true">
           <Suspense fallback={null}>
-            <Threads
+            <Beams
               color={themeColors[theme].glow}
-              amplitude={0.9}
-              distance={0.15}
-              lineCount={22}
-              speed={0.35}
-              thickness={0.8}
-              opacity={theme === "light" ? 0.45 : 0.32}
-              fade={0.6}
-              enableMouseInteraction={false}
+              rotation={45}
+              beamWidth={150}
+              speed={0.55}
+              brightness={theme === 'light' ? 1.1 : 1.3}
+              glow={0.45}
+              opacity={theme === 'light' ? 0.5 : 0.55}
+              fade={0.5}
+              lightMode={theme === 'light'}
+              backgroundColor="transparent"
+              mouseInteraction={false}
+              paused={!heroVisible}
+              dpr={1}
               className="h-full w-full"
             />
           </Suspense>
@@ -152,12 +215,7 @@ export function Hero() {
 
       <div className="shell flex flex-col gap-7 pt-8 pb-20 lg:min-h-[calc(100svh-var(--header))] lg:justify-center lg:py-12">
         <div className="lg:max-w-[50%]">
-          <h1 className={heading}>
-            <span className={cn(!reduced && 'split-in')}>Software with</span>{' '}
-            <Suspense fallback={<span className="block">{phrases[0]}</span>}>
-              <VaporText phrases={phrases} index={index % phrases.length} />
-            </Suspense>
-          </h1>
+          {reduced ? <h1 className={heading}>{headline}</h1> : <ShuffledHeadline round={index + pulse * 100} />}
           <p className="mt-6 max-w-[34rem] text-lg text-quiet">
             KRNELL makes free, open-source apps for Windows. No accounts, no ads, no tracking, and the source of every line on GitHub.{' '}
             {toolNames} are the first; more are on the way.

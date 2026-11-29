@@ -40,3 +40,17 @@ export function useSeen<T extends Element>(rootMargin = '0px 0px -12% 0px') {
   }, [rootMargin, seen])
   return [ref, seen] as const
 }
+
+/** Whether the element is on screen right now, for pausing effects that do not pause themselves. */
+export function useInView<T extends Element>() {
+  const ref = useRef<T>(null)
+  const [inView, setInView] = useState(true)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([entry]) => setInView(!!entry?.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  return [ref, inView] as const
+}

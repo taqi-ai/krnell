@@ -59,50 +59,61 @@ uniform float uMorph;
 uniform float uSpread;
 uniform float uErode;
 uniform float uPixel;
-uniform vec3 uPointer;
 uniform vec2 uWind;
 uniform vec2 uSplit;
-uniform vec2 uDrag;
+// The pointer's recent path: position and direction, then speed and age in seconds.
+uniform vec4 uGust[16];
+uniform vec2 uGustT[16];
 out float vErode;
 out float vFront;
 ${noise}
 
 void main() {
-  // Particles leave in order of their distance from the split, so the shape cracks
-  // open along the cut, each half is thrown away from it, and the next shape gathers.
+  // Particles leave in order of their distance from the split. The first part of each
+  // particle's journey lifts it away; the longer second part settles it into place.
   float t = clamp(uMorph * (1.0 + uSpread) - aRand.x * uSpread, 0.0, 1.0);
-  float e = t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+  float e = smoothstep(0.18, 1.0, t);
+  e = e * e * (3.0 - 2.0 * e);
   vec3 p = mix(aFrom, position, e);
-  float flight = sin(3.14159265 * t);
+  float flight = t < 0.32 ? smoothstep(0.0, 0.32, t) : 1.0 - smoothstep(0.32, 1.0, t);
 
+  // A smooth, slowly turning flow shared by neighbouring particles: the spread drifts
+  // like smoke rather than bursting into any particular shape.
+  vec3 q = p * 0.42 + vec3(uTime * 0.05, -uTime * 0.04, uTime * 0.06);
+  vec3 flow = vec3(snoise(q), snoise(q + 19.1), snoise(q + 41.7));
   float s = aRand.z * 10.0;
-  vec3 q = p * 0.8 + vec3(0.0, 0.0, uTime * 0.12);
-  vec3 n = vec3(snoise(q + s), snoise(q + s + 17.3), snoise(q + s + 31.7));
+  vec3 n = vec3(snoise(p * 0.9 + s + uTime * 0.1), snoise(p * 0.9 + s + 17.3), snoise(p * 0.9 + s + 31.7));
   float side = sign(dot(aFrom.xy, uSplit) + 1e-4);
-  p.xy += uSplit * side * flight * (0.35 + aRand.y * 1.25);
-  p += n * flight * 0.7;
-  p.z += flight * (0.3 + aRand.y * 1.0);
+  p += flow * flight * (1.0 + aRand.y * 0.9) + n * flight * 0.12;
+  p.xy += uSplit * side * flight * 0.22;
+  p.z += flight * (0.2 + aRand.y * 0.5);
 
   // Loose patches break away, drift downwind and come back.
   float field = snoise(vec3(p.xy * 0.8, uTime * 0.09 + 3.0)) + dot(normalize(p.xy + 1e-4), normalize(uWind)) * 0.25;
   float erode = smoothstep(0.38, 1.0, field) * uErode;
-  vec3 dir = normalize(vec3(uWind, 0.45) + n * 0.9);
-  p += dir * erode * (0.25 + aRand.y * 1.7);
+  vec3 dir = normalize(vec3(uWind, 0.45) + flow * 0.9);
+  p += dir * erode * (0.25 + aRand.y * 1.5);
 
-  // The pointer is a gust, not a bubble: particles along its path tear away in the
-  // direction it moves, in ragged streaks, and settle back once it stops.
-  vec2 d = p.xy - uPointer.xy;
-  float speed = length(uDrag);
-  vec2 along = speed > 1e-4 ? uDrag / speed : vec2(0.0);
-  vec2 across = vec2(-along.y, along.x);
-  float a1 = dot(d, along);
-  float a2 = dot(d, across);
-  float ragged = smoothstep(-0.25, 0.55, snoise(vec3(p.xy * 3.2, uTime * 0.7)) + aRand.w * 0.4);
-  float wake = a1 < 0.0 ? 0.9 : 3.5;
-  float f = exp(-(a2 * a2 * 9.0 + a1 * a1 * wake)) * ragged * min(speed, 1.6) * uPointer.z;
-  p.xy += (along * (0.5 + aRand.y * 1.9) + n.xy * 0.7) * f;
-  p.z += f * (0.35 + aRand.y * 1.1);
-  erode = max(erode, min(f, 1.0));
+  // The pointer's path breaks up gradually where it passes, drifts off on the flow and
+  // takes a few seconds to gather again. Each point on the path grows for half a
+  // second and fades over the next few.
+  float warp = snoise(vec3(p.xy * 2.0, uTime * 0.25));
+  vec2 push = vec2(0.0);
+  float g = 0.0;
+  for (int i = 0; i < 16; i++) {
+    vec2 st = uGustT[i];
+    if (st.x <= 0.0) continue;
+    float env = smoothstep(0.0, 0.5, st.y) * (1.0 - smoothstep(0.7, 3.4, st.y));
+    vec2 d = p.xy - uGust[i].xy;
+    float w = exp(-dot(d, d) * (4.5 + 2.5 * warp)) * env * min(st.x, 1.4);
+    push += uGust[i].zw * w;
+    g += w;
+  }
+  g = min(g, 1.5);
+  vec2 heading = length(push) > 1e-4 ? normalize(push) : vec2(0.0);
+  p.xy += (heading * (0.35 + aRand.y * 1.3) + flow.xy * 0.9) * g;
+  p.z += g * (flow.z * 0.6 + 0.3 + aRand.y * 0.8);
+  erode = max(erode, min(g, 1.0));
 
   p += n * 0.012;
 
