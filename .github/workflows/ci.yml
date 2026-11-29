@@ -1,0 +1,47 @@
+name: CI
+
+# Every push and pull request is type-checked and built. Vercel deploys main to
+# production and every pull request to a preview once its own build passes.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Type-check, lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Type-check
+        run: npx tsc -b
+
+      - name: Lint
+        run: npx oxlint src
+
+      - name: Build
+        run: npm run build
+
+      - name: Check the build output
+        run: |
+          test -f dist/index.html
+          test -f dist/og.png
+          ls dist/assets/*.js > /dev/null
+          echo "Built $(ls dist/assets | wc -l) assets, $(du -sh dist | cut -f1) in total"
