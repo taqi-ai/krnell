@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import { Glare } from '@/components/site/Glare'
 import Magnet from '@/components/Magnet'
 import { DownloadButton } from '@/components/release/DownloadButton'
 import { VersionBadge } from '@/components/release/ReleaseMeta'
@@ -69,8 +70,10 @@ export function NextToolCard() {
         href={site.githubProfile}
         target="_blank"
         rel="noreferrer"
-        className="group cut flex h-full min-h-64 flex-col justify-between gap-6 border border-dashed border-foreground/20 p-6 transition-colors duration-200 [--c:22px] hover:border-foreground/50 focus-visible:-outline-offset-4"
+        className="group cut block h-full min-h-64 border border-dashed border-foreground/20 transition-colors duration-200 [--c:22px] hover:border-foreground/50 focus-visible:-outline-offset-4"
       >
+        <Glare className="h-full">
+        <div className="flex h-full flex-col justify-between gap-6 p-6">
         <Logo name="krnellMark" className="h-10 w-auto opacity-40 transition-opacity duration-200 group-hover:opacity-80" />
         <div>
           <h2 className="wide text-xl">The next tool</h2>
@@ -79,6 +82,8 @@ export function NextToolCard() {
           </p>
           <p className="mt-4 text-sm font-semibold">Follow on GitHub</p>
         </div>
+        </div>
+        </Glare>
       </a>
     </div>
   )

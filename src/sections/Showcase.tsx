@@ -5,6 +5,7 @@ import { Logo } from '@/components/brand/Logo'
 import { ProductPreview } from '@/components/previews'
 import { DownloadButton } from '@/components/release/DownloadButton'
 import { ReleaseDetails, VersionBadge } from '@/components/release/ReleaseMeta'
+import { ProximityTitle } from '@/components/site/ProximityTitle'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import type { ProductId } from '@/config/site'
 import { products, toolPath, type Product } from '@/data/products'
@@ -103,7 +104,9 @@ export function Showcase() {
       <div className="shell">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h2 className="display text-[clamp(2.25rem,6vw,4.5rem)]">Take a look inside</h2>
+            <h2 className="display text-[clamp(2.25rem,6vw,4.5rem)]">
+              <ProximityTitle text="Take a look inside" />
+            </h2>
             <p className="mt-4 max-w-[36rem] text-quiet">
               Pick a tool to see it at work. Every download comes straight from its GitHub release.
               {!isWindows && ' The tools run on Windows 10 and 11.'}

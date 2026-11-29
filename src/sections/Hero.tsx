@@ -1,4 +1,3 @@
-import { animate } from 'animejs'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
@@ -10,13 +9,19 @@ import { site } from '@/config/site'
 import { products, toolNames } from '@/data/products'
 import { useFinePointer, useReducedMotion } from '@/lib/motion'
 import { play } from '@/lib/sound'
-import { useTheme } from '@/lib/theme'
+import { themeColors, useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 const ParticleSculpture = lazy(() => import('@/components/visuals/particles/ParticleSculpture'))
+const VaporText = lazy(() => import('@/components/VaporText'))
+const Noise = lazy(() => import('@/components/Noise'))
+const Threads = lazy(() => import('@/components/Threads'))
 
 // Sized by width and height together, so short landscape screens get a smaller headline.
-const heading = 'display metal pb-2 max-w-[12ch] text-[clamp(2.5rem,min(6.4vw,10svh),5.5rem)]'
+const heading = 'display pb-2 max-w-[12ch] text-[clamp(2.5rem,min(6.4vw,10svh),5.5rem)]'
+
+// One phrase per shape; each logo split carries the next one in on vapour.
+const phrases = ['nothing to hide.', 'no tracking.', 'no account needed.', 'its source open.']
 
 const stops: { id: string; name: string; shape: LogoName }[] = [
   { id: 'krnell', name: 'KRNELL', shape: 'krnellMark' },
@@ -73,7 +78,6 @@ export function Hero() {
   const [index, setIndex] = useState(0)
   const [pulse, setPulse] = useState(0)
   const touched = useRef(0)
-  const title = useRef<HTMLHeadingElement>(null)
   const firstTheme = useRef(theme)
 
   // Moves through the shapes on its own until someone picks one.
@@ -93,15 +97,6 @@ export function Hero() {
     setPulse((p) => p + 1)
   }, [theme])
 
-  // Light runs across the headline whenever the logo splits.
-  useEffect(() => {
-    const el = title.current
-    if (!el || reduced) return
-    const a = animate(el, { '--sheen': ['130%', '-30%'], duration: 1700, delay: index === 0 && pulse === 0 ? 1300 : 350, ease: 'inOutQuart' })
-    return () => {
-      a.pause()
-    }
-  }, [index, pulse, reduced])
 
   const select = (i: number) => {
     touched.current = performance.now()
@@ -118,11 +113,36 @@ export function Hero() {
         aria-hidden="true"
       />
 
+      {!reduced && (
+        <div className="pointer-events-none absolute inset-0 -z-20" aria-hidden="true">
+          <Suspense fallback={null}>
+            <Threads
+              color={themeColors[theme].glow}
+              amplitude={0.9}
+              distance={0.15}
+              lineCount={22}
+              speed={0.35}
+              thickness={0.8}
+              opacity={theme === "light" ? 0.45 : 0.32}
+              fade={0.6}
+              enableMouseInteraction={false}
+              className="h-full w-full"
+            />
+          </Suspense>
+        </div>
+      )}
+
       <div className="relative h-[52svh] max-h-[34rem] min-h-[18rem] lg:absolute lg:inset-0 lg:-z-10 lg:h-auto lg:max-h-none">
         <Suspense fallback={null}>
           <ParticleSculpture shapes={shapes} index={index} day={theme === 'light'} pulse={pulse} className="absolute inset-0" />
         </Suspense>
       </div>
+
+      {!reduced && (
+        <Suspense fallback={null}>
+          <Noise opacity={theme === "light" ? 0.035 : 0.045} fps={12} size={1.3} contrast={0.5} className="!absolute inset-0 -z-10" />
+        </Suspense>
+      )}
 
       <ShapeSelector
         index={index}
@@ -132,8 +152,11 @@ export function Hero() {
 
       <div className="shell flex flex-col gap-7 pt-8 pb-20 lg:min-h-[calc(100svh-var(--header))] lg:justify-center lg:py-12">
         <div className="lg:max-w-[50%]">
-          <h1 ref={title} className={cn(heading, !reduced && 'split-in')}>
-            Software with nothing to hide.
+          <h1 className={heading}>
+            <span className={cn(!reduced && 'split-in')}>Software with</span>{' '}
+            <Suspense fallback={<span className="block">{phrases[0]}</span>}>
+              <VaporText phrases={phrases} index={index % phrases.length} />
+            </Suspense>
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg text-quiet">
             KRNELL makes free, open-source apps for Windows. No accounts, no ads, no tracking, and the source of every line on GitHub.{' '}

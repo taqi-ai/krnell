@@ -1,9 +1,10 @@
 import { animate, stagger } from 'animejs'
 import { useEffect } from 'react'
+import RotatingText from '@/components/RotatingText'
 import { PageIntro } from '@/components/site/PageIntro'
 import { NextToolCard, ToolCard } from '@/components/tools/ToolCard'
 import { products } from '@/data/products'
-import { prefersReducedMotion, useSeen } from '@/lib/motion'
+import { prefersReducedMotion, useReducedMotion, useSeen } from '@/lib/motion'
 
 const shared = [
   { title: 'Free, with no account', body: 'No price, key, subscription or sign-up.' },
@@ -14,6 +15,7 @@ const shared = [
 
 export default function Tools() {
   const [grid, seen] = useSeen<HTMLDivElement>('0px')
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     document.title = 'Tools | KRNELL'
@@ -35,7 +37,20 @@ export default function Tools() {
   return (
     <div className="pt-header pb-24">
       <PageIntro title="Tools">
-        <p>Free Windows apps from KRNELL. New ones join this list as they are ready.</p>
+        <p>
+          Free Windows apps for{" "}
+          <RotatingText
+            texts={["your iPhone.", "your drives.", "your downloads.", "what comes next."]}
+            auto={!reduced}
+            rotationInterval={2600}
+            staggerDuration={0.018}
+            staggerFrom="last"
+            mainClassName="inline-flex overflow-hidden font-semibold text-foreground"
+            splitLevelClassName="overflow-hidden pb-[0.15em] -mb-[0.15em]"
+          />
+          <br />
+          New ones join this list as they are ready.
+        </p>
       </PageIntro>
 
       <div ref={grid} className="shell grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

@@ -1,5 +1,6 @@
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { Glare } from '@/components/site/Glare'
 
 const teasers = [
   {
@@ -30,14 +31,18 @@ export function HomeTeasers() {
           <li key={t.to}>
             <Link
               to={t.to}
-              className="group cut flex h-full flex-col gap-3 bg-panel p-6 transition-colors duration-200 [--c:18px] hover:bg-raised focus-visible:-outline-offset-4 sm:p-8"
+              className="group cut block h-full bg-panel transition-colors duration-200 [--c:18px] hover:bg-raised focus-visible:-outline-offset-4"
             >
+              <Glare className="h-full">
+              <div className="flex h-full flex-col gap-3 p-6 sm:p-8">
               <h2 className="wide text-xl">{t.title}</h2>
               <p className="flex-1 text-[0.9375rem] text-quiet">{t.body}</p>
               <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold">
                 {t.link}
                 <ArrowRight className="size-4 transition-transform duration-200 ease-out group-hover:translate-x-1" aria-hidden="true" />
               </span>
+              </div>
+              </Glare>
             </Link>
           </li>
         ))}

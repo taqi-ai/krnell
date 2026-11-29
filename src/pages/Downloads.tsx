@@ -1,5 +1,5 @@
 import { ChevronDown } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
 import Changelog from '@/components/release/Changelog'
@@ -10,7 +10,11 @@ import { repos } from '@/config/site'
 import { products, toolPath, type Product } from '@/data/products'
 import { checksumsOf, formatDate, formatSize, installerOf, portableOf, useRelease } from '@/lib/releases'
 import { play } from '@/lib/sound'
+import { useFinePointer } from '@/lib/motion'
+import { useThemeColors } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+
+const DotGrid = lazy(() => import('@/components/DotGrid'))
 
 function Row({ product }: { product: Product }) {
   const { release } = useRelease(product.id)
@@ -97,10 +101,30 @@ export default function Downloads() {
     document.title = 'Downloads | KRNELL'
   }, [])
   const isWindows = /Windows/.test(navigator.userAgent)
+  const colors = useThemeColors()
+  const fine = useFinePointer()
 
   return (
     <div className="pt-header pb-24">
-      <PageIntro title="Downloads">
+      <PageIntro
+        title="Downloads"
+        backdrop={
+          <Suspense fallback={null}>
+            <DotGrid
+              dotSize={3}
+              gap={22}
+              baseColor={colors.dots}
+              activeColor={colors.glow}
+              proximity={140}
+              shockRadius={260}
+              shockStrength={3}
+              mouseInteraction={fine}
+              clickShock={fine}
+              dpr={1.5}
+            />
+          </Suspense>
+        }
+      >
         <p>
           Every file comes straight from the tool’s GitHub release. KRNELL does not host, change or repackage them.
           {!isWindows && ' The tools run on Windows 10 and 11, 64-bit.'}

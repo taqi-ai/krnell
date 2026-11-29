@@ -17,6 +17,7 @@ const About = lazy(() => import('@/pages/About'))
 const Legal = lazy(() => import('@/pages/Legal'))
 const ProductPage = lazy(() => import('@/pages/ProductPage'))
 const CommandMenu = lazy(() => import('@/components/site/CommandMenu'))
+const GradualBlur = lazy(() => import('@/components/GradualBlur'))
 
 function Shell() {
   const [search, setSearch] = useState(false)
@@ -69,6 +70,9 @@ function Shell() {
         </Suspense>
       </main>
       <Footer />
+      <Suspense fallback={null}>
+        <GradualBlur target="page" position="bottom" height="4.5rem" strength={1.6} layers={5} curve="ease-in" zIndex={30} />
+      </Suspense>
       <BottomBar />
       {searchUsed && (
         <Suspense fallback={null}>

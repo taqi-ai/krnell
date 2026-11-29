@@ -1,6 +1,8 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/brand/Logo'
+import ShinyText from '@/components/ShinyText'
+import { useThemeColors } from '@/lib/theme'
 import { site } from '@/config/site'
 import { products, toolPath, type Product } from '@/data/products'
 import { formatShortDate, useRelease, versionOf } from '@/lib/releases'
@@ -8,6 +10,7 @@ import { play } from '@/lib/sound'
 
 function RailItem({ product }: { product: Product }) {
   const { release } = useRelease(product.id)
+  const colors = useThemeColors()
   return (
     <Link
       to={toolPath(product.id)}
@@ -19,7 +22,7 @@ function RailItem({ product }: { product: Product }) {
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
           <span className="wide">{product.name}</span>
-          {release.prerelease && <span className="text-xs font-medium text-quiet">Pre-release</span>}
+          {release.prerelease && <ShinyText text="Pre-release" color={colors.quiet} shineColor={colors.foreground} speed={2.8} className="text-xs font-medium" />}
         </span>
         <span className="block truncate text-xs text-quiet tabular-nums">
           Version {versionOf(release)}, {formatShortDate(release.published_at)}

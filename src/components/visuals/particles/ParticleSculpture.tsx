@@ -14,8 +14,8 @@ import { dustFragment, dustVertex, sculptureFragment, sculptureVertex } from './
 
 const FOV = 32
 const CAM_Z = 7
-const SPREAD = 0.85
-const MORPH_SECONDS = 2.8
+const SPREAD = 0.9
+const MORPH_SECONDS = 3.2
 const INTRO_SECONDS = 3.2
 
 interface Props {
@@ -53,10 +53,10 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
   canvas.style.cssText = 'position:absolute;inset:0;display:block;'
   host.appendChild(canvas)
 
-  // Fewer particles on small or modest devices.
+  // Fine grain: tens of thousands of small particles, fewer on small or modest devices.
   const area = host.clientWidth * host.clientHeight
   const cores = navigator.hardwareConcurrency || 4
-  const count = Math.round(Math.min(Math.max(area / 26, 7000), 17000) * (cores <= 4 ? 0.6 : 1))
+  const count = Math.round(Math.min(Math.max(area / 11, 14000), 42000) * (cores <= 4 ? 0.55 : 1))
 
   const targets = shapes.map((s, i) => sampleShape(s, count, 11 + i * 7))
   const rand = random(5)
@@ -93,6 +93,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
       uPointer: { value: [0, 0, 0] },
       uWind: { value: [-0.55, -0.4] },
       uSplit: { value: [0.7071, -0.7071] },
+      uDrag: { value: [0, 0] },
       uDay: { value: startDay ? 1 : 0 },
     },
   })
@@ -136,6 +137,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
   let visible = true
   let scale = 1
   const pointer = { x: 0, y: 0, strength: 0, target: 0, rx: 0, ry: 0, trx: 0, try: 0, moved: 0 }
+  const drag = { x: 0, y: 0, px: 0, py: 0 }
 
   const layout = () => {
     const w = host.clientWidth
@@ -155,7 +157,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
 
     // Size particles so the surface reads as packed beads at any size.
     const objectPx = ((SHAPE_SIZE * scale) / vh) * h
-    const diameter = Math.min(5.2, Math.max(1.9, Math.sqrt((objectPx * objectPx * 0.42) / (count * 0.45)) * 1.3))
+    const diameter = Math.min(4, Math.max(1.35, Math.sqrt((objectPx * objectPx * 0.42) / (count * 0.45)) * 1.35))
     program.uniforms.uPixel.value = diameter * dpr * CAM_Z
     dustProgram.uniforms.uPixel.value = 2.2 * dpr * CAM_Z
     if (!raf) draw()
@@ -191,7 +193,18 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
 
     // Pointer position on the sculpture's plane, in the sculpture's own units.
     const cos = Math.max(0.4, Math.cos(group.rotation.y))
-    program.uniforms.uPointer.value = [(pointer.x - group.position.x) / scale / cos, (pointer.y - group.position.y) / scale, pointer.strength]
+    const px = (pointer.x - group.position.x) / scale / cos
+    const py = (pointer.y - group.position.y) / scale
+    // Pointer velocity in the sculpture's units, smoothed, fading when it stops.
+    if (dt > 0) {
+      const g = 1 - Math.exp(-dt * 10)
+      drag.x += ((px - drag.px) / dt * 0.09 - drag.x) * g
+      drag.y += ((py - drag.py) / dt * 0.09 - drag.y) * g
+    }
+    drag.px = px
+    drag.py = py
+    program.uniforms.uDrag.value = [drag.x, drag.y]
+    program.uniforms.uPointer.value = [px, py, pointer.strength]
     draw()
     raf = requestAnimationFrame(frame)
   }

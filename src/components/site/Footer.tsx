@@ -3,6 +3,7 @@ import { ArrowUp } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { GitHubIcon } from '@/components/brand/Logo'
+import CircularText from '@/components/CircularText'
 import { logoPaths } from '@/components/brand/paths'
 import { site } from '@/config/site'
 import { products, toolPath } from '@/data/products'
@@ -76,6 +77,7 @@ function Signature() {
 }
 
 export function Footer() {
+  const reduced = useReducedMotion()
   return (
     <footer className="relative overflow-hidden border-t border-line">
       <div className="shell grid gap-14 pt-20 pb-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]">
@@ -134,9 +136,19 @@ export function Footer() {
             Apple Music are trademarks of Apple Inc.
           </p>
         </div>
-        <button type="button" onClick={scrollToTop} className="inline-flex min-h-9 shrink-0 items-center gap-1.5 font-semibold text-foreground">
-          <ArrowUp className="size-3.5" aria-hidden="true" />
-          Back to top
+        <button type="button" onClick={scrollToTop} aria-label="Back to top" className="-mt-2 shrink-0 self-end rounded-full text-foreground sm:self-auto">
+          {reduced ? (
+            <span className="inline-flex min-h-9 items-center gap-1.5 font-semibold">
+              <ArrowUp className="size-3.5" aria-hidden="true" />
+              Back to top
+            </span>
+          ) : (
+            <span aria-hidden="true">
+              <CircularText text="BACK TO TOP • BACK TO TOP • " size={88} fontSize={9} fontWeight={700} letterSpacing={1} spinDuration={18} onHover="speedUp" color="currentColor">
+                <ArrowUp className="size-4" />
+              </CircularText>
+            </span>
+          )}
         </button>
       </div>
     </footer>

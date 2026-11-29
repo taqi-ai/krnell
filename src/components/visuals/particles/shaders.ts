@@ -62,6 +62,7 @@ uniform float uPixel;
 uniform vec3 uPointer;
 uniform vec2 uWind;
 uniform vec2 uSplit;
+uniform vec2 uDrag;
 out float vErode;
 out float vFront;
 ${noise}
@@ -88,12 +89,20 @@ void main() {
   vec3 dir = normalize(vec3(uWind, 0.45) + n * 0.9);
   p += dir * erode * (0.25 + aRand.y * 1.7);
 
-  // The pointer pushes particles apart.
+  // The pointer is a gust, not a bubble: particles along its path tear away in the
+  // direction it moves, in ragged streaks, and settle back once it stops.
   vec2 d = p.xy - uPointer.xy;
-  float f = exp(-dot(d, d) * 5.0) * uPointer.z;
-  p.xy += normalize(d + vec2(1e-4)) * f * (0.16 + aRand.y * 0.32);
-  p.z += f * (0.2 + aRand.y * 0.55);
-  erode = max(erode, f * 0.8);
+  float speed = length(uDrag);
+  vec2 along = speed > 1e-4 ? uDrag / speed : vec2(0.0);
+  vec2 across = vec2(-along.y, along.x);
+  float a1 = dot(d, along);
+  float a2 = dot(d, across);
+  float ragged = smoothstep(-0.25, 0.55, snoise(vec3(p.xy * 3.2, uTime * 0.7)) + aRand.w * 0.4);
+  float wake = a1 < 0.0 ? 0.9 : 3.5;
+  float f = exp(-(a2 * a2 * 9.0 + a1 * a1 * wake)) * ragged * min(speed, 1.6) * uPointer.z;
+  p.xy += (along * (0.5 + aRand.y * 1.9) + n.xy * 0.7) * f;
+  p.z += f * (0.35 + aRand.y * 1.1);
+  erode = max(erode, min(f, 1.0));
 
   p += n * 0.012;
 

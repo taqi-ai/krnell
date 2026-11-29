@@ -56,6 +56,8 @@ export function useTheme(): Theme {
 
 /** Colours that JavaScript-drawn effects need as plain values. */
 export const themeColors = {
-  dark: { glow: '#dfe4ea', background: '#000000', foreground: '#ffffff' },
-  light: { glow: '#2a3038', background: '#eceef1', foreground: '#0b0d10' },
+  dark: { glow: '#dfe4ea', background: '#000000', foreground: '#ffffff', quiet: '#8f949b', dots: '#1f2226' },
+  light: { glow: '#2a3038', background: '#eceef1', foreground: '#0b0d10', quiet: '#6b727c', dots: '#c9ced4' },
 } as const
+
+export const useThemeColors = () => themeColors[useTheme()]

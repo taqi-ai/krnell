@@ -1,4 +1,6 @@
 import DecryptedText from '@/components/DecryptedText'
+import ShinyText from '@/components/ShinyText'
+import { useThemeColors } from '@/lib/theme'
 import { repos } from '@/config/site'
 import type { Product } from '@/data/products'
 import { formatDate, useRelease, versionOf } from '@/lib/releases'
@@ -6,6 +8,7 @@ import { cn } from '@/lib/utils'
 
 export function VersionBadge({ product, className }: { product: Product; className?: string }) {
   const { release } = useRelease(product.id)
+  const colors = useThemeColors()
   return (
     <span data-version={product.id} className={cn('inline-flex flex-wrap items-center gap-2 text-sm tabular-nums', className)}>
       <span className="cut bg-raised px-2.5 py-1 font-semibold [--c:6px]">
@@ -18,7 +21,7 @@ export function VersionBadge({ product, className }: { product: Product; classNa
           useOriginalCharsOnly
         />
       </span>
-      {release.prerelease && <span className="font-medium text-glow">Pre-release</span>}
+      {release.prerelease && <ShinyText text="Pre-release" color={colors.quiet} shineColor={colors.foreground} speed={2.8} className="font-medium" />}
     </span>
   )
 }
