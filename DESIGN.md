@@ -25,11 +25,13 @@ their marks and their sounds, never by hue.
 
 ## Type
 
-One family, Archivo (variable width and weight), self-hosted.
-Display: width 125, weight 800, tight tracking. Body: width 100, weight 400.
-The hero headline is set in brushed metal (`.metal`): a chrome band on every line and a
-highlight that crosses the words each time the logo splits.
-Sentence case everywhere. No tracked capital labels. Changing figures use tabular numerals.
+Two families, both self-hosted.
+Display and subheadings: Tektur (variable weight and width). Its corners are chamfered at
+45 degrees, the closest typeface to the KRNELL wordmark, which is custom traced artwork
+rather than a font. Body: Archivo.
+The hero headline is three React Bits Shuffle lines that hand over to React Bits TechText
+once they settle, so the letters open into dashed vector outlines under the cursor.
+Sentence case everywhere. Changing figures use tabular numerals.
 
 ## Shape
 
@@ -40,8 +42,8 @@ bottom bar.
 
 ## Motion
 
-* The hero: the logo assembles from scattered particles while the headline is revealed
-  along a 45° cut. Loose patches of the logo keep drifting away and coming back.
+* The hero logo is a GPU particle simulation: each particle has a position, a velocity and
+  a heat. Hot particles swirl on a curl-noise flow; as they cool they are drawn home.
 * A change of logo, or of day and night, splits the logo along a 45° line; it breaks open
   from the cut and rebuilds.
 * Day and night: the new mode is cut in from the top right while the old one recedes.

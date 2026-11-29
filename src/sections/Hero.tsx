@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { GitHubIcon } from '@/components/brand/Logo'
 import type { LogoName } from '@/components/brand/paths'
@@ -14,11 +14,12 @@ import { cn } from '@/lib/utils'
 
 const ParticleSculpture = lazy(() => import('@/components/visuals/particles/ParticleSculpture'))
 const Shuffle = lazy(() => import('@/components/Shuffle'))
+const TechText = lazy(() => import('@/components/TechText'))
 const Noise = lazy(() => import('@/components/Noise'))
 const Beams = lazy(() => import('@/components/Beams'))
 
 // Sized by width and height together, so short landscape screens get a smaller headline.
-const heading = 'display pb-2 text-[clamp(2.5rem,min(6.4vw,10svh),5.5rem)]'
+const heading = 'display pb-2 text-[clamp(2.25rem,min(6vw,10svh),5.25rem)]'
 
 const headline = 'Software with nothing to hide.'
 const lines = ['Software', 'with nothing', 'to hide.']
@@ -35,46 +36,112 @@ const inheritType = {
 } as const
 
 /**
- * The headline, one React Bits Shuffle per line. Each line shuffles a beat after the
- * one above it, on arrival and again every time the logo splits.
+ * One line of the headline, in two React Bits components that take turns:
+ * Shuffle scrambles the letters in when the line arrives and each time the logo splits,
+ * then TechText takes over the settled line, drawing the same letters on a canvas so
+ * that under the cursor they open into dashed vector outlines with their metrics.
  */
-function ShuffledHeadline({ round }: { round: number }) {
-  // -1 means the line has not had its first shuffle yet.
-  const [keys, setKeys] = useState<number[]>(() => lines.map(() => -1))
+function HeadlineLine({ text, round, delay, index }: { text: string; round: number; delay: number; index: number }) {
+  const fine = useFinePointer()
+  const line = useRef<HTMLSpanElement>(null)
+  const [mode, setMode] = useState<'wait' | 'shuffle' | 'tech'>('wait')
+  const [take, setTake] = useState(0)
+  const [box, setBox] = useState<{ size: number; height: number; width: number } | null>(null)
+
   useEffect(() => {
-    const timers = lines.map((_, i) =>
-      window.setTimeout(() => setKeys((k) => k.map((v, j) => (j === i ? round : v))), i * LINE_GAP_MS),
-    )
-    return () => timers.forEach((t) => window.clearTimeout(t))
-  }, [round])
+    const t = window.setTimeout(() => {
+      setMode('shuffle')
+      setTake((n) => n + 1)
+    }, delay)
+    return () => window.clearTimeout(t)
+  }, [round, delay])
+
+  // TechText needs the line's real size so its canvas lines up with the text exactly.
+  useLayoutEffect(() => {
+    const el = line.current
+    if (!el) return
+    const measure = () => {
+      const cs = getComputedStyle(el)
+      const size = parseFloat(cs.fontSize)
+      const height = parseFloat(cs.lineHeight) || size
+      setBox({ size, height, width: el.scrollWidth })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const tech = mode === 'tech' && fine && box
+  const padX = box ? box.size * 0.6 : 0
+  const padY = box ? box.size * 0.55 : 0
 
   return (
+    <span ref={line} className="relative block w-fit whitespace-nowrap">
+      <span className={cn(tech && 'invisible')}>
+        {mode === 'wait' ? (
+          <span className="invisible">{text}</span>
+        ) : (
+          <Suspense fallback={<span>{text}</span>}>
+            <Shuffle
+              key={take}
+              tag="span"
+              text={text}
+              style={inheritType}
+              textAlign="left"
+              shuffleDirection={index % 2 ? 'left' : 'right'}
+              duration={0.5}
+              animationMode="evenodd"
+              shuffleTimes={2}
+              ease="power3.out"
+              stagger={0.03}
+              threshold={0}
+              triggerOnce
+              respectReducedMotion
+              onShuffleComplete={() => setMode('tech')}
+            />
+          </Suspense>
+        )}
+      </span>
+      {tech && (
+        <span
+          className="absolute"
+          style={{ left: -padX, top: -padY, width: box.width + padX * 2, height: box.height + padY * 2 }}
+        >
+          <Suspense fallback={null}>
+            <TechText
+              text={text}
+              flush={{ x: padX, y: padY, lineHeight: box.height }}
+              fontFamily="Tektur Variable"
+              fontWeight={800}
+              fontSize={box.size}
+              letterSpacing={-0.01}
+              align="left"
+              reach={150}
+              dashLength={5}
+              dashGap={3}
+              strokeWidth={1.2}
+              specks={10}
+              labels
+              selection={false}
+              draggable={false}
+              clickKick={false}
+              intro="none"
+            />
+          </Suspense>
+        </span>
+      )}
+    </span>
+  )
+}
+
+/** The headline: each line arrives a beat after the one above it. */
+function ShuffledHeadline({ round }: { round: number }) {
+  return (
     <h1 className={heading} aria-label={headline}>
-      {lines.map((line, i) => (
+      {lines.map((text, i) => (
         <span key={i} className="block" aria-hidden="true">
-          {keys[i]! < 0 ? (
-            <span className="invisible">{line}</span>
-          ) : (
-            <Suspense fallback={<span>{line}</span>}>
-              <Shuffle
-                key={keys[i]}
-                tag="span"
-                text={line}
-                style={inheritType}
-                textAlign="left"
-                shuffleDirection={i % 2 ? 'left' : 'right'}
-                duration={0.5}
-                animationMode="evenodd"
-                shuffleTimes={2}
-                ease="power3.out"
-                stagger={0.03}
-                threshold={0}
-                triggerOnce
-                triggerOnHover
-                respectReducedMotion
-              />
-            </Suspense>
-          )}
+          <HeadlineLine text={text} round={round} delay={i * LINE_GAP_MS} index={i} />
         </span>
       ))}
     </h1>

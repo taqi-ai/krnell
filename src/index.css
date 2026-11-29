@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "@fontsource-variable/archivo/standard.css";
+/* Display face: chamfered 45 degree corners, the closest typeface to the KRNELL wordmark. */
+@import "@fontsource-variable/tektur/standard.css";
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant data-open (&:where([data-state="open"]), &:where([data-open]:not([data-open="false"])));
@@ -216,16 +218,18 @@ html.lenis body {
 }
 
 @utility display {
-  font-stretch: 125%;
+  font-family: "Tektur Variable", "Archivo Variable", sans-serif;
+  font-stretch: 100%;
   font-weight: 800;
-  letter-spacing: -0.022em;
-  line-height: 0.98;
+  letter-spacing: -0.01em;
+  line-height: 1;
 }
 
 @utility wide {
-  font-stretch: 118%;
+  font-family: "Tektur Variable", "Archivo Variable", sans-serif;
+  font-stretch: 100%;
   font-weight: 700;
-  letter-spacing: -0.008em;
+  letter-spacing: 0.005em;
 }
 
 @utility shell {

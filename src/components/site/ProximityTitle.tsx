@@ -12,8 +12,8 @@ export function ProximityTitle({ text }: { text: string }) {
   return (
     <VariableProximity
       label={text}
-      fromFontVariationSettings="'wght' 800, 'wdth' 125"
-      toFontVariationSettings="'wght' 260, 'wdth' 80"
+      fromFontVariationSettings="'wght' 800, 'wdth' 100"
+      toFontVariationSettings="'wght' 400, 'wdth' 75"
       radius={170}
       falloff="gaussian"
       smoothing={0.18}
