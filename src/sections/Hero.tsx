@@ -46,7 +46,7 @@ function HeadlineLine({ text, round, delay, index }: { text: string; round: numb
   const line = useRef<HTMLSpanElement>(null)
   const [mode, setMode] = useState<'wait' | 'shuffle' | 'tech'>('wait')
   const [take, setTake] = useState(0)
-  const [box, setBox] = useState<{ size: number; height: number; width: number } | null>(null)
+  const [box, setBox] = useState<{ size: number; height: number; width: number; family: string; weight: number; tracking: number } | null>(null)
 
   useEffect(() => {
     const t = window.setTimeout(() => {
@@ -64,12 +64,24 @@ function HeadlineLine({ text, round, delay, index }: { text: string; round: numb
       const cs = getComputedStyle(el)
       const size = parseFloat(cs.fontSize)
       const height = parseFloat(cs.lineHeight) || size
-      setBox({ size, height, width: el.scrollWidth })
+      const spacing = parseFloat(cs.letterSpacing)
+      setBox({
+        size,
+        height,
+        width: el.scrollWidth,
+        family: cs.fontFamily,
+        weight: parseFloat(cs.fontWeight) || 600,
+        tracking: Number.isFinite(spacing) ? spacing / size : 0,
+      })
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(el)
-    return () => ro.disconnect()
+    window.addEventListener('krnell:font', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('krnell:font', measure)
+    }
   }, [])
 
   const tech = mode === 'tech' && fine && box
@@ -112,21 +124,25 @@ function HeadlineLine({ text, round, delay, index }: { text: string; round: numb
             <TechText
               text={text}
               flush={{ x: padX, y: padY, lineHeight: box.height }}
-              fontFamily="Tektur Variable"
-              fontWeight={800}
+              fontFamily={box.family}
+              fontWeight={box.weight}
               fontSize={box.size}
-              letterSpacing={-0.01}
+              letterSpacing={box.tracking}
               align="left"
-              reach={150}
-              dashLength={5}
+              reach={240}
+              softness={0.6}
+              dashLength={6}
               dashGap={3}
-              strokeWidth={1.2}
-              specks={10}
+              strokeWidth={1.3}
+              specks={18}
               labels
+              guides
+              sweep
               selection={false}
               draggable={false}
               clickKick={false}
-              intro="none"
+              intro="metrics"
+              introDuration={1.4}
             />
           </Suspense>
         </span>
@@ -215,6 +231,13 @@ export function Hero() {
     }, CYCLE_MS)
     return () => window.clearInterval(id)
   }, [reduced])
+
+  // The tuning panel on localhost can ask for a split.
+  useEffect(() => {
+    const split = () => setPulse((p) => p + 1)
+    window.addEventListener('krnell:split', split)
+    return () => window.removeEventListener('krnell:split', split)
+  }, [])
 
   // A change of day or night splits the logo and rebuilds it in the new light.
   useEffect(() => {

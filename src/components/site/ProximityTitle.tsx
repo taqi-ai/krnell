@@ -3,7 +3,7 @@ import { useFinePointer, useReducedMotion } from '@/lib/motion'
 
 /**
  * A display heading whose letters thin and narrow as the pointer passes, using
- * Archivo's own weight and width axes. Plain text on touch screens and with reduced motion.
+ * the display face's weight axis. Plain text on touch screens and with reduced motion.
  */
 export function ProximityTitle({ text }: { text: string }) {
   const fine = useFinePointer()
@@ -12,8 +12,8 @@ export function ProximityTitle({ text }: { text: string }) {
   return (
     <VariableProximity
       label={text}
-      fromFontVariationSettings="'wght' 800, 'wdth' 100"
-      toFontVariationSettings="'wght' 400, 'wdth' 75"
+      fromFontVariationSettings="'wght' 600"
+      toFontVariationSettings="'wght' 200"
       radius={170}
       falloff="gaussian"
       smoothing={0.18}

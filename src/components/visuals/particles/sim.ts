@@ -47,6 +47,27 @@ uniform vec2 uWind;
 uniform vec2 uMouse;
 uniform vec2 uMouseVel;
 uniform float uMouseOn;
+uniform float uSpringHot;
+uniform float uSpringCold;
+uniform float uSwirl;
+uniform float uSwirlVar;
+uniform float uSwirlScale;
+uniform float uSwirlSpeed;
+uniform float uWindAmt;
+uniform float uLift;
+uniform float uDrag;
+uniform float uDragHot;
+uniform float uDragRadius;
+uniform float uDampHot;
+uniform float uDampCold;
+uniform float uMaxSpeed;
+uniform float uCool;
+uniform float uSplitPace;
+uniform float uSplitHeat;
+uniform float uIdle;
+uniform float uHoverRadius;
+uniform float uHeatRate;
+uniform float uHeatSpeed;
 out vec4 color;
 ${common}
 
@@ -61,26 +82,26 @@ void main() {
   // Held firmly when cool, barely at all when hot.
   float hold = 1.0 - smoothstep(0.0, 0.85, heat);
   hold *= hold;
-  vec3 acc = (T.xyz - pos) * mix(1.1, 10.0, hold);
+  vec3 acc = (T.xyz - pos) * mix(uSpringHot, uSpringCold, hold);
 
   if (heat > 0.01) {
-    vec3 flow = curl(pos * 0.55 + vec3(uTime * 0.07, -uTime * 0.05, uTime * 0.06));
-    acc += flow * heat * (0.55 + T.w * 0.5);
-    acc += vec3(uWind * 0.3, 0.2) * heat * (0.5 + T.w);
+    vec3 flow = curl(pos * uSwirlScale + vec3(uTime, -uTime * 0.7, uTime * 0.85) * uSwirlSpeed);
+    acc += flow * heat * (uSwirl + T.w * uSwirlVar);
+    acc += vec3(uWind * uWindAmt, uLift) * heat * (0.5 + T.w);
   }
 
   // The pointer drags warm particles along with it, so loose ones trail its path.
   if (uMouseOn > 0.0) {
-    float w = 1.0 - smoothstep(0.0, 0.45, length(pos.xy - uMouse));
-    acc.xy += uMouseVel * w * (1.0 + heat * 3.0) * uMouseOn;
+    float w = 1.0 - smoothstep(0.0, uDragRadius, length(pos.xy - uMouse));
+    acc.xy += uMouseVel * w * (uDrag + heat * uDragHot) * uMouseOn;
     acc.z += length(uMouseVel) * w * heat * (0.4 + T.w * 0.8) * uMouseOn;
   }
 
   vel += acc * uDt;
-  vel *= exp(-uDt * mix(2.0, 7.0, hold));
+  vel *= exp(-uDt * mix(uDampHot, uDampCold, hold));
   // Keep the drift unhurried.
   float v = length(vel);
-  if (v > 2.2) vel *= 2.2 / v;
+  if (v > uMaxSpeed) vel *= uMaxSpeed / v;
   color = vec4(vel, length(vel));
 }`,
 }
@@ -103,6 +124,27 @@ uniform float uSplitReach;
 uniform vec2 uMouse;
 uniform vec2 uMouseVel;
 uniform float uMouseOn;
+uniform float uSpringHot;
+uniform float uSpringCold;
+uniform float uSwirl;
+uniform float uSwirlVar;
+uniform float uSwirlScale;
+uniform float uSwirlSpeed;
+uniform float uWindAmt;
+uniform float uLift;
+uniform float uDrag;
+uniform float uDragHot;
+uniform float uDragRadius;
+uniform float uDampHot;
+uniform float uDampCold;
+uniform float uMaxSpeed;
+uniform float uCool;
+uniform float uSplitPace;
+uniform float uSplitHeat;
+uniform float uIdle;
+uniform float uHoverRadius;
+uniform float uHeatRate;
+uniform float uHeatSpeed;
 out vec4 color;
 ${noise}
 
@@ -115,18 +157,18 @@ void main() {
   float heat = P.w;
 
   // Cooling: a fully hot particle takes about three and a half seconds to settle.
-  heat = max(0.0, heat - uDt * 0.28);
+  heat = max(0.0, heat - uDt * uCool);
 
   // The cut travels outward from its line; each particle catches as it passes.
   if (uSplitAge >= 0.0) {
     float reach = abs(dot(pos.xy, uSplit)) / uSplitReach;
-    float release = reach * 1.15 + seed * 0.2;
-    if (uSplitAge > release && uSplitAge < release + 0.12) heat = max(heat, 0.9 + seed * 0.25);
+    float release = reach * uSplitPace + seed * 0.2;
+    if (uSplitAge > release && uSplitAge < release + 0.12) heat = max(heat, uSplitHeat + seed * 0.25);
   }
 
   // Loose patches wander across the surface, warm a little, and cool again.
   float field = snoise(vec3(pos.xy * 0.8, uTime * 0.09 + 3.0)) + dot(normalize(pos.xy + 1e-4), normalize(uWind)) * 0.25;
-  heat = max(heat, smoothstep(0.45, 1.0, field) * 0.38);
+  heat = max(heat, smoothstep(0.45, 1.0, field) * uIdle);
 
   // The pointer warms what it passes over, a little more each frame, along a ragged
   // edge, so the break-up builds where it is rather than all at once.
@@ -134,9 +176,9 @@ void main() {
   if (uMouseOn > 0.0 && speed > 0.02) {
     vec2 d = pos.xy - uMouse;
     float warp = 0.7 + 0.6 * snoise(vec3(pos.xy * 2.6, uTime * 0.4));
-    float r = 0.4 * warp;
+    float r = uHoverRadius * warp;
     float w = 1.0 - smoothstep(0.0, r, length(d));
-    heat = min(1.25, heat + w * uDt * (6.0 + min(speed, 3.0) * 3.0) * uMouseOn);
+    heat = min(1.25, heat + w * uDt * (uHeatRate + min(speed, 3.0) * uHeatSpeed) * uMouseOn);
   }
 
   color = vec4(pos, heat);

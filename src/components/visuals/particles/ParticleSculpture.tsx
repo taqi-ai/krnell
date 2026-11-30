@@ -5,6 +5,11 @@ import type { LogoName } from '@/components/brand/paths'
 import { random, sampleShape, scatterCloud, SHAPE_SIZE } from './sample'
 import { dustFragment, dustVertex } from './shaders'
 import { positionPass, renderFragment, renderVertex, velocityPass } from './sim'
+import { tuning, type Tuning } from './tuning'
+
+// Simulation settings sent to the shaders as uniforms, named uHoverRadius and so on.
+const tuned = (Object.keys(tuning) as (keyof Tuning)[]).filter((k) => k !== 'size' && k !== 'sway')
+const uniformName = (k: string) => 'u' + k[0]!.toUpperCase() + k.slice(1)
 
 /*
  * A logo made of tens of thousands of particles, simulated on the GPU in the spirit of
@@ -127,7 +132,8 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     uMouse: { value: [0, 0] },
     uMouseVel: { value: [0, 0] },
     uMouseOn: { value: 0 },
-  }
+    ...Object.fromEntries(tuned.map((k) => [uniformName(k), { value: tuning[k] }])),
+  } as Record<string, { value: unknown }>
   const velProgram = new Program(gl, {
     vertex: velocityPass.vertex,
     fragment: velocityPass.fragment,
@@ -154,7 +160,8 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
   const posMesh = new Mesh(gl, { geometry: quad, program: posProgram })
 
   const step = (dt: number) => {
-    shared.uDt.value = dt
+    shared.uDt!.value = dt
+    for (const k of tuned) shared[uniformName(k)]!.value = tuning[k]
     velProgram.uniforms.tPos.value = posTex
     velProgram.uniforms.tVel.value = velTex
     renderer.render({ scene: velMesh, target: vel.write, clear: false })
@@ -223,6 +230,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
   let last = performance.now()
   let visible = true
   let scale = 1
+  let pixel = 1
   const pointer = { x: 0, y: 0, inside: 0, rx: 0, ry: 0, trx: 0, try: 0, moved: 0 }
   const mouse = { x: 0, y: 0, vx: 0, vy: 0, has: false }
 
@@ -240,15 +248,16 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     group.scale.set(scale)
     group.position.set(wide ? vw * 0.22 : 0, wide ? 0 : vh * 0.03, 0)
     // Beside text, loose particles drift away from it; on their own, down and to the left.
-    shared.uWind.value = wide ? [0.5, -0.45] : [-0.55, -0.4]
+    shared.uWind!.value = wide ? [0.5, -0.45] : [-0.55, -0.4]
     const objectPx = ((SHAPE_SIZE * scale) / vh) * h
     const diameter = Math.min(4.2, Math.max(1.5, Math.sqrt((objectPx * objectPx * 0.42) / (count * 0.45)) * 1.35))
-    drawProgram.uniforms.uPixel.value = diameter * dpr * CAM_Z
+    pixel = diameter * dpr * CAM_Z
     dustProgram.uniforms.uPixel.value = 2.2 * dpr * CAM_Z
     if (!raf) draw()
   }
 
   function draw() {
+    drawProgram.uniforms.uPixel.value = pixel * tuning.size
     drawProgram.uniforms.tPos.value = posTex
     drawProgram.uniforms.tVel.value = velTex
     renderer.render({ scene, camera })
@@ -258,7 +267,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     const dt = Math.min(1 / 30, (now - last) / 1000)
     last = now
     time += dt
-    shared.uTime.value = time
+    shared.uTime!.value = time
     dustProgram.uniforms.uTime.value = time
 
     day += (dayTarget - day) * (1 - Math.exp(-dt * 2.2))
@@ -269,7 +278,7 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     if (now - pointer.moved > 1600) pointer.inside = 0
     pointer.rx += (pointer.trx - pointer.rx) * k
     pointer.ry += (pointer.try - pointer.ry) * k
-    group.rotation.y = Math.sin(time * 0.22) * 0.3 + pointer.rx * 0.3
+    group.rotation.y = Math.sin(time * 0.22) * tuning.sway + pointer.rx * tuning.sway
     group.rotation.x = Math.sin(time * 0.17) * 0.05 - pointer.ry * 0.1
 
     // The pointer in the sculpture's own units, and how fast it is moving there.
@@ -285,9 +294,9 @@ function createEngine(host: HTMLDivElement, shapes: LogoName[], start: number, s
     mouse.x = mx
     mouse.y = my
     mouse.has = true
-    shared.uMouse.value = [mx, my]
-    shared.uMouseVel.value = [mouse.vx, mouse.vy]
-    shared.uMouseOn.value = pointer.inside
+    shared.uMouse!.value = [mx, my]
+    shared.uMouseVel!.value = [mouse.vx, mouse.vy]
+    shared.uMouseOn!.value = pointer.inside
 
     posProgram.uniforms.uSplitAge.value = now - splitStart < 4000 ? (now - splitStart) / 1000 : -1
     step(dt)
