@@ -17,8 +17,9 @@ const TechText = lazy(() => import('@/components/TechText'))
 const Noise = lazy(() => import('@/components/Noise'))
 const Beams = lazy(() => import('@/components/Beams'))
 
-// Sized by width and height together, so short landscape screens get a smaller headline.
-const heading = 'display pb-2 text-[clamp(2.25rem,min(6vw,10svh),5.25rem)]'
+// Sized by width and height together. With a mouse, TechText draws type guides around each
+// line, so the lines are spaced to give every guide its own gap.
+const heading = 'display text-[clamp(2.6rem,min(6vw,10svh),5.25rem)] !leading-[1.04] pointer-fine:!leading-[1.24]'
 
 const headline = 'Software with nothing to hide.'
 const lines = ['Software', 'with nothing', 'to hide.']
@@ -115,7 +116,7 @@ const stops: { id: string; name: string; shape: LogoName }[] = [
   ...products.map((p) => ({ id: p.id, name: p.name, shape: p.mark })),
 ]
 const shapes = stops.map((s) => s.shape)
-const CYCLE_MS = 9500
+const CYCLE_MS = 12500
 
 function ShapeSelector({ index, onSelect, className }: { index: number; onSelect: (i: number) => void; className?: string }) {
   const step = (d: number) => onSelect((index + d + stops.length) % stops.length)
@@ -252,7 +253,7 @@ export function Hero() {
       <div className="shell flex flex-col gap-7 pt-8 pb-20 lg:min-h-[calc(100svh-var(--header))] lg:justify-center lg:py-12">
         <div className="lg:max-w-[50%]">
           {reduced ? <h1 className={heading}>{headline}</h1> : <TechHeadline />}
-          <p className="mt-6 max-w-[34rem] text-lg text-quiet">
+          <p className="mt-7 max-w-[34rem] text-lg text-quiet pointer-fine:mt-10">
             KRNELL makes free, open-source apps for Windows. No accounts, no ads, no tracking, and the source of every line on GitHub.{' '}
             {toolNames} are the first; more are on the way.
           </p>
