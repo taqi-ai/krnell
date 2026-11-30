@@ -1,5 +1,5 @@
-import { ChevronDown, ChevronUp, Copy, RotateCcw, Scissors, SlidersHorizontal } from 'lucide-react'
-import { useState } from 'react'
+import { ChevronDown, ChevronUp, Copy, GripVertical, RotateCcw, Scissors, SlidersHorizontal } from 'lucide-react'
+import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { defaults, loadSavedTuning, saveTuning, specs, tuning, type Tuning } from '@/components/visuals/particles/tuning'
 import { cn } from '@/lib/utils'
 
@@ -7,7 +7,61 @@ import { cn } from '@/lib/utils'
  * Localhost only. Imported behind import.meta.env.DEV, so production builds leave it out
  * entirely. Sliders change the logo's particle simulation live; values are remembered
  * between reloads, and "Copy values" puts them on the clipboard to paste back.
+ * Drag the panel (or the collapsed toggle) by its grip to move it anywhere.
  */
+
+const POS_STORE = 'krnell.tuning.pos'
+
+/** Where the panel sits. Dragged by its handle and remembered between reloads. */
+function usePosition() {
+  const [pos, setPos] = useState<{ x: number; y: number }>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POS_STORE) ?? 'null') as { x: number; y: number } | null
+      if (saved) return saved
+    } catch {
+      // Ignore a damaged entry.
+    }
+    return { x: window.innerWidth - 300, y: 80 }
+  })
+  const drag = useRef<{ dx: number; dy: number; moved: boolean } | null>(null)
+  const latest = useRef(pos)
+
+  const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0) return
+    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y, moved: false }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current
+    if (!d) return
+    const next = {
+      x: Math.min(Math.max(8, e.clientX - d.dx), window.innerWidth - 80),
+      y: Math.min(Math.max(8, e.clientY - d.dy), window.innerHeight - 40),
+    }
+    if (Math.abs(next.x - latest.current.x) + Math.abs(next.y - latest.current.y) > 2) d.moved = true
+    latest.current = next
+    setPos(next)
+  }
+
+  const onPointerUp = () => {
+    if (!drag.current?.moved) return
+    try {
+      localStorage.setItem(POS_STORE, JSON.stringify(latest.current))
+    } catch {
+      // Not remembered when storage is blocked.
+    }
+  }
+
+  /** True when the press that just ended was a drag, so it should not count as a click. */
+  const wasDrag = () => {
+    const moved = !!drag.current?.moved
+    drag.current = null
+    return moved
+  }
+
+  return { pos, handle: { onPointerDown, onPointerMove, onPointerUp }, wasDrag }
+}
 
 function Slider({ label, value, min, max, step, hint, changed, onChange }: { label: string; value: number; min: number; max: number; step: number; hint?: string; changed?: boolean; onChange: (v: number) => void }) {
   return (
@@ -34,6 +88,7 @@ function Slider({ label, value, min, max, step, hint, changed, onChange }: { lab
 
 export default function TuningPanel() {
   const [open, setOpen] = useState(true)
+  const { pos, handle, wasDrag } = usePosition()
   const [values, setValues] = useState<Tuning>(() => {
     loadSavedTuning()
     return { ...tuning }
@@ -71,9 +126,15 @@ export default function TuningPanel() {
     return (
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        className="fixed top-20 right-3 z-[60] flex items-center gap-2 rounded-md bg-black/85 px-3 py-2 text-xs text-white shadow-lg ring-1 ring-white/15 backdrop-blur"
+        {...handle}
+        onClick={() => {
+          if (!wasDrag()) setOpen(true)
+        }}
+        style={{ left: pos.x, top: pos.y }}
+        title="Click to open, drag to move"
+        className="fixed z-[60] flex cursor-grab touch-none items-center gap-2 rounded-md bg-black/85 px-3 py-2 text-xs text-white shadow-lg ring-1 ring-white/15 backdrop-blur select-none active:cursor-grabbing"
       >
+        <GripVertical className="size-3.5 text-white/50" />
         <SlidersHorizontal className="size-3.5" /> Tune
       </button>
     )
@@ -82,12 +143,19 @@ export default function TuningPanel() {
   return (
     <aside
       data-lenis-prevent
-      className="fixed top-20 right-3 z-[60] flex max-h-[calc(100svh-6.5rem)] w-72 flex-col overflow-hidden rounded-lg bg-black/85 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md"
+      style={{ left: pos.x, top: pos.y, maxHeight: `calc(100svh - ${pos.y + 16}px)` }}
+      className="fixed z-[60] flex w-72 flex-col overflow-hidden rounded-lg bg-black/85 text-white shadow-2xl ring-1 ring-white/15 backdrop-blur-md"
       aria-label="Tuning panel"
     >
-      <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-        <span className="flex items-center gap-2 text-xs font-semibold">
-          <SlidersHorizontal className="size-3.5" /> Logo disintegration (localhost)
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-3 py-2">
+        <span
+          {...handle}
+          onClick={wasDrag}
+          title="Drag to move"
+          className="flex flex-1 cursor-grab touch-none items-center gap-2 text-xs font-semibold select-none active:cursor-grabbing"
+        >
+          <GripVertical className="size-3.5 text-white/50" />
+          <SlidersHorizontal className="size-3.5" /> Logo disintegration
         </span>
         <button type="button" onClick={() => setOpen(false)} className="text-[11px] text-white/60 hover:text-white">
           Hide
