@@ -179,13 +179,6 @@ export function Hero() {
     return () => window.clearInterval(id)
   }, [reduced])
 
-  // The tuning panel on localhost can ask for a split.
-  useEffect(() => {
-    const split = () => setPulse((p) => p + 1)
-    window.addEventListener('krnell:split', split)
-    return () => window.removeEventListener('krnell:split', split)
-  }, [])
-
   // A change of day or night splits the logo and rebuilds it in the new light.
   useEffect(() => {
     if (theme === firstTheme.current) return

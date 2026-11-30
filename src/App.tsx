@@ -18,8 +18,6 @@ const Legal = lazy(() => import('@/pages/Legal'))
 const ProductPage = lazy(() => import('@/pages/ProductPage'))
 const CommandMenu = lazy(() => import('@/components/site/CommandMenu'))
 const GradualBlur = lazy(() => import('@/components/GradualBlur'))
-// Localhost only: the production build leaves this out.
-const TuningPanel = import.meta.env.DEV ? lazy(() => import('@/components/dev/TuningPanel')) : null
 
 function Shell() {
   const [search, setSearch] = useState(false)
@@ -76,11 +74,6 @@ function Shell() {
         <GradualBlur target="page" position="bottom" height="4.5rem" strength={1.6} layers={5} curve="ease-in" zIndex={30} />
       </Suspense>
       <BottomBar />
-      {TuningPanel && (
-        <Suspense fallback={null}>
-          <TuningPanel />
-        </Suspense>
-      )}
       {searchUsed && (
         <Suspense fallback={null}>
           <CommandMenu open={search} onOpenChange={openSearch} />
