@@ -114,7 +114,7 @@ function set(id: ProductId, patch: Partial<ReleaseState>) {
   listeners.forEach((l) => l())
 }
 
-export async function refreshRelease(id: ProductId) {
+async function refreshRelease(id: ProductId) {
   const cached = readCache(id)
   if (cached && Date.now() - cached.at < TTL) return
   if (inFlight.has(id) || Date.now() - (attempted.get(id) ?? 0) < 60_000) return

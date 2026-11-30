@@ -134,7 +134,6 @@ export const products: Product[] = [
   },
 ]
 
-export const productById = (id: string) => products.find((p) => p.id === id)
 
 export const toolPath = (id: ProductId) => `/tools/${id}`
 

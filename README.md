@@ -8,10 +8,11 @@ the licence and credit terms.
 
 ## What is in it
 
-* **Particle hero.** The KRNELL mark and each tool's mark, built from thousands of shaded
-  particles in WebGL2 (`src/components/visuals/particles`). Loose patches drift away and
-  return, the pointer scatters particles, and changing shape cuts the logo along a
-  45 degree line and rebuilds it.
+* **Particle hero.** The KRNELL mark and each tool's mark, built from thousands of
+  particles simulated on the GPU in WebGL2 (`src/components/visuals/particles`). Each
+  particle carries a position, a velocity and a heat: the pointer heats and drags them,
+  hot particles drift on a curl-noise flow, and cooled ones spring home. Changing shape
+  cuts the logo along a 45 degree line and rebuilds it. Every setting lives in `tuning.ts`.
 * **Day and night.** Follows the system setting until you choose. Switching cuts the new
   mode in at 45 degrees (View Transitions API) and rebuilds the logo in the new light.
 * **Releases from GitHub, no hosting.** `src/lib/releases.ts` reads each repository's
@@ -42,10 +43,12 @@ npm run dev
 | Command | Does |
 |---|---|
 | `npm run build` | Type-checks and builds to `dist/` |
+| `npm run lint` | Lints `src` with oxlint |
 | `npm run releases` | Refreshes the release snapshot used when GitHub cannot be reached |
 | `npm run art` | Regenerates the favicon, touch icon and share image from the logo geometry |
 
-Deployed on Vercel as a static site. `vercel.json` sends every path to the app so links to
+GitHub Actions type-checks, lints and builds every push and pull request. Vercel deploys
+`main` as a static site. `vercel.json` sends every path to the app so links to
 inner pages work.
 
 ## Licence and credit
@@ -55,4 +58,4 @@ and logos are not licensed for reuse; see the tools' `NOTICE.md` files. Interfac
 synthesised in the browser; no audio files are included.
 
 Built with React Bits (MIT), shadcn/ui (MIT), Anime.js (MIT), Lenis (MIT), ogl (Unlicense),
-and the simplex noise by Ashima Arts (MIT).
+the simplex noise by Ashima Arts (MIT), and Clash Display (Fontshare, free licence).

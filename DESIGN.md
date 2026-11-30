@@ -26,11 +26,11 @@ their marks and their sounds, never by hue.
 ## Type
 
 Two families, both self-hosted.
-Display and subheadings: Tektur (variable weight and width). Its corners are chamfered at
-45 degrees, the closest typeface to the KRNELL wordmark, which is custom traced artwork
+Display and subheadings: Clash Display (variable, weights 200 to 700). Its flat terminals
+and tight apertures sit closest to the KRNELL wordmark, which is custom traced artwork
 rather than a font. Body: Archivo.
-The hero headline is three React Bits Shuffle lines that hand over to React Bits TechText
-once they settle, so the letters open into dashed vector outlines under the cursor.
+The hero headline uses React Bits TechText on fine pointers, so the letters open into
+dashed vector outlines under the cursor. Touch screens get plain text.
 Sentence case everywhere. Changing figures use tabular numerals.
 
 ## Shape

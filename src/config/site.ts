@@ -4,7 +4,7 @@
  * account. Nothing is left as a placeholder.
  */
 
-export const GITHUB_OWNER = 'taqi-ai'
+const GITHUB_OWNER = 'taqi-ai'
 
 export type ProductId = 'relay' | 'atlas' | 'inlet'
 

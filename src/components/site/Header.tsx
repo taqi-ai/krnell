@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { SoundToggle } from './SoundToggle'
 import { ThemeToggle } from './ThemeToggle'
 
-export const mainNav = [
+const mainNav = [
   { to: '/tools', label: 'Tools' },
   { to: '/downloads', label: 'Downloads' },
   { to: '/about', label: 'About' },
